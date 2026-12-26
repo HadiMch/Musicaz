@@ -39,6 +39,10 @@ This is an academic demonstration, not a production-ready authentication system.
 
 The old password-reset form did not verify account ownership. Its endpoint is intentionally disabled until a secure, email-verified, single-use reset-token flow is implemented. The static home page is not currently protected by server-side session authorization, and the authentication forms still need CSRF protection, login throttling, and runtime integration tests. The SQL migration must be applied before using the updated password handlers. Configure HTTPS and a least-privilege database account before any shared or hosted deployment.
 
+## Verification
+
+GitHub Actions runs PHP 8.3 syntax checks across the `src/` PHP files on pushes and pull requests. The latest recorded syntax-check run passed. CI does not execute the application against a live MySQL database or provide end-to-end browser testing.
+
 ## Project Structure
 
 - `src/html/` — browser pages
