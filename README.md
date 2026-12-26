@@ -1,24 +1,42 @@
-# Music  Website
+# Musicaz — Music Website
 
-A simple web app built with **PHP**, **HTML**, **CSS**, and **JavaScript** featuring user registration/login, admin dashboard, password recovery, and music content.
+A PHP-based web application project centered on music content, with user account flows and an administration area.
+
+## Features
+
+- User registration and login pages
+- Password recovery flow
+- Music content pages
+- Administration functionality
+- Browser-based interface built with HTML, CSS and JavaScript
+
+## Technology
+
+- PHP
+- HTML
+- CSS
+- JavaScript
+
+## Run Locally
+
+1. Install PHP and a local web server (for example, XAMPP).
+2. Copy the project into the server's document root.
+3. Review the PHP configuration and database requirements.
+4. Start the required local services.
+5. Open the application through your local server.
 
 ## Project Structure
 
-- `/music/` – Music files  
-- HTML & PHP pages: About Us, Home, Register, Admin, Password Reset  
-- CSS & JS for styling and interactivity  
-- Backend PHP scripts for validation and user management  
+- `src/html/` — application pages
+- `src/php/` — server-side scripts
+- `src/css/` — stylesheets
+- `src/js/` — client-side behavior
+- `Assets/` — image assets
 
-## How to Run
+## Project Status
 
-1. Put the project in your local server folder (e.g., XAMPP `htdocs`).  
-2. Start your server with PHP enabled.  
-3. Open in browser: `http://localhost/your-project-folder/`.
+Academic / learning project. Review local configuration and database setup before running.
 
-## Technologies
+## Author
 
-PHP | HTML | CSS | JavaScript
-
----
-
-Feel free to contribute or customize as needed!
+**Hadi Mcheimech** — [GitHub](https://github.com/HadiMch) · [LinkedIn](https://www.linkedin.com/in/hadi-mcheimech-a23791309)
