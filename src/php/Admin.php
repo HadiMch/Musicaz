@@ -6,7 +6,12 @@ if (!isset($_SESSION['email']) || ($_SESSION['category'] ?? '') !== 'A') {
     exit('Forbidden: administrator access is required.');
 }
 
-$con = mysqli_connect('localhost', 'root', '', 'authen');
+$con = mysqli_connect(
+    getenv('MUSICAZ_DB_HOST') ?: 'localhost',
+    getenv('MUSICAZ_DB_USER') ?: 'root',
+    getenv('MUSICAZ_DB_PASSWORD') ?: '',
+    getenv('MUSICAZ_DB_NAME') ?: 'authen'
+);
 if (!$con) {
     http_response_code(500);
     exit('Database connection failed.');
