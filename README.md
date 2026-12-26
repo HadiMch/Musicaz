@@ -37,7 +37,7 @@ and an administrator area.
 
 This is an academic demonstration, not a production-ready authentication system. Registration and login now use prepared statements, new passwords are stored with PHP `password_hash()`, legacy plaintext passwords are upgraded after a successful login, and the admin page requires an administrator session. Apply the database migration before using the updated authentication code.
 
-The old password-reset form did not verify account ownership. Its endpoint is intentionally disabled until a secure, email-verified, single-use reset-token flow is implemented. Configure HTTPS and a least-privilege database account before any shared or hosted deployment.
+The old password-reset form did not verify account ownership. Its endpoint is intentionally disabled until a secure, email-verified, single-use reset-token flow is implemented. The static home page is not currently protected by server-side session authorization, and the authentication forms still need CSRF protection, login throttling, and runtime integration tests. The SQL migration must be applied before using the updated password handlers. Configure HTTPS and a least-privilege database account before any shared or hosted deployment.
 
 ## Project Structure
 
