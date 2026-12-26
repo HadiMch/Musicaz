@@ -67,7 +67,9 @@ try {
     }
     exit();
 } catch (mysqli_sql_exception $exception) {
-    $con->close();
+    if (isset($con) && $con instanceof mysqli) {
+        $con->close();
+    }
     error_log('Musicaz login failed: ' . $exception->getMessage());
     http_response_code(500);
     exit('Login could not be completed.');
