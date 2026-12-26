@@ -1,3 +1,5 @@
+[![PHP syntax checks](https://github.com/HadiMch/Musicaz/actions/workflows/php-lint.yml/badge.svg?branch=main)](https://github.com/HadiMch/Musicaz/actions/workflows/php-lint.yml)
+
 # Musicaz — Music Website
 
 A PHP-based academic web application with account registration and login, music-content pages,
