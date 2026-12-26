@@ -45,7 +45,9 @@ try {
     header('Location: index.html?message=Registration%20successful.');
     exit();
 } catch (mysqli_sql_exception $exception) {
-    $con->close();
+    if (isset($con) && $con instanceof mysqli) {
+        $con->close();
+    }
     error_log('Musicaz registration failed: ' . $exception->getMessage());
     http_response_code(500);
     exit('Registration could not be completed.');
