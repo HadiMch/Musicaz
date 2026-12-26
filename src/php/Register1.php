@@ -1,25 +1,50 @@
 <?php
-$email=$_POST['email'];
-$password=$_POST['password'];
-$con= mysqli_connect("localhost","root","","authen");
-$check_query = "SELECT COUNT(*) AS count FROM login WHERE email = '$email'";
-$check_result = mysqli_query($con, $check_query);
-$row = mysqli_fetch_assoc($check_result);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not allowed.');
+}
 
-if ($row['count'] > 0) {
-    header("Location: index.html?message=Email%20already%20exists.");
-    mysqli_close($con);
+$email = trim($_POST['email'] ?? '');
+$password = $_POST['password'] ?? '';
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+    header('Location: index.html?message=Please%20enter%20a%20valid%20email%20and%20password.');
     exit();
 }
-$sql = "INSERT INTO login (email, password, category) VALUES ('$email', '$password', 'N')";
-$result = mysqli_query($con, $sql);
 
-if ($result) 
-    header("Location:index.html?message=You have registered successfly.");
+$con = mysqli_connect('localhost', 'root', '', 'authen');
+if (!$con) {
+    http_response_code(500);
+    exit('Database connection failed.');
+}
 
-else 
-    header("Location:index.html?message=An Error Occurred Please try again.");
-    
-    mysqli_close($con);
+try {
+    $check = $con->prepare('SELECT email FROM login WHERE email = ? LIMIT 1');
+    $check->bind_param('s', $email);
+    $check->execute();
+    $check->store_result();
+
+    if ($check->num_rows > 0) {
+        $check->close();
+        $con->close();
+        header('Location: index.html?message=Email%20already%20exists.');
+        exit();
+    }
+    $check->close();
+
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $insert = $con->prepare('INSERT INTO login (email, password, category) VALUES (?, ?, ?)');
+    $category = 'N';
+    $insert->bind_param('sss', $email, $passwordHash, $category);
+    $insert->execute();
+    $insert->close();
+    $con->close();
+
+    header('Location: index.html?message=Registration%20successful.');
     exit();
-?>
+} catch (mysqli_sql_exception $exception) {
+    $con->close();
+    error_log('Musicaz registration failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Registration could not be completed.');
+}
