@@ -1,5 +1,6 @@
 <?php
 session_start();
+mysqli_report(MYSQLI_REPORT_OFF);
 
 if (!isset($_SESSION['email']) || ($_SESSION['category'] ?? '') !== 'A') {
     http_response_code(403);
@@ -33,7 +34,7 @@ if (!$con) {
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
     <a class="navbar-brand" href="home.html">Musicaz</a>
     <div class="navbar-nav ml-auto">
-        <a class="nav-link" href="index.html">Logout</a>
+        <a class="nav-link" href="logout.php">Logout</a>
     </div>
 </nav>
 <main class="container my-5">
