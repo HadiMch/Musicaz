@@ -46,9 +46,11 @@ if (!$con) {
             <tbody>
             <?php
             $accounts = $con->query('SELECT email, category FROM login');
-            while ($row = $accounts->fetch_assoc()) {
-                echo '<tr><td>' . htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8') .
-                    '</td><td>' . htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8') . '</td></tr>';
+            if ($accounts) {
+                while ($row = $accounts->fetch_assoc()) {
+                    echo '<tr><td>' . htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8') .
+                        '</td><td>' . htmlspecialchars($row['category'], ENT_QUOTES, 'UTF-8') . '</td></tr>';
+                }
             }
             ?>
             </tbody>
