@@ -1,29 +1,72 @@
-<?php 
+<?php
+session_start();
 
-if($_SERVER["REQUEST_METHOD"] == "POST"){
-    $email=$_POST['email'];
-    $password=$_POST['password'];
-
-
-    $con=mysqli_connect("localhost","root","","authen");
-    $q="select * from login where email='".$email."' and password='".$password."' ";
-
-    $r=mysqli_query($con, $q);
-
-    if(mysqli_num_rows($r)==1){
-            $row=mysqli_fetch_array($r);
-            if($row[2]=='A')
-                header("Location: Admin.php");
-            else
-                header("Location: home.html");
-
-    }
-    else{ 
-        header("Location:index.html?message=You have entered a wrong email or password.");    
-    }
-    
-
-
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not allowed.');
 }
 
-?>
+$email = trim($_POST['email'] ?? '');
+$password = $_POST['password'] ?? '';
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+    header('Location: index.html?message=Invalid%20email%20or%20password.');
+    exit();
+}
+
+$con = mysqli_connect('localhost', 'root', '', 'authen');
+if (!$con) {
+    http_response_code(500);
+    exit('Database connection failed.');
+}
+
+try {
+    $stmt = $con->prepare('SELECT email, password, category FROM login WHERE email = ? LIMIT 1');
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $stmt->bind_result($storedEmail, $storedPassword, $category);
+
+    $authenticated = false;
+    if ($stmt->fetch()) {
+        $authenticated = password_verify($password, $storedPassword);
+
+        // Upgrade legacy plaintext passwords after a successful login.
+        if (!$authenticated && hash_equals((string) $storedPassword, $password)) {
+            $authenticated = true;
+            $newHash = password_hash($password, PASSWORD_DEFAULT);
+            $stmt->close();
+
+            $upgrade = $con->prepare('UPDATE login SET password = ? WHERE email = ?');
+            $upgrade->bind_param('ss', $newHash, $storedEmail);
+            $upgrade->execute();
+            $upgrade->close();
+        } else {
+            $stmt->close();
+        }
+    } else {
+        $stmt->close();
+    }
+
+    $con->close();
+
+    if (!$authenticated) {
+        header('Location: index.html?message=You%20have%20entered%20a%20wrong%20email%20or%20password.');
+        exit();
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['email'] = $storedEmail;
+    $_SESSION['category'] = $category;
+
+    if ($category === 'A') {
+        header('Location: Admin.php');
+    } else {
+        header('Location: home.html');
+    }
+    exit();
+} catch (mysqli_sql_exception $exception) {
+    $con->close();
+    error_log('Musicaz login failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Login could not be completed.');
+}
